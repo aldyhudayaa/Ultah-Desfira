@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Selamat Ulang Tahun ke-20, Desfira! ✨</title>
+    
+    <!-- Tailwind CSS untuk tata letak responsif dan estetika modern -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Playfair Display (Elegan), Plus Jakarta Sans (Bersih), & Dancing Script (Tulisan Tangan) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        script: ['"Dancing Script"', 'cursive'],
+                    },
+                    colors: {
+                        cream: '#FFF9F5',
+                        blush: '#FCE7E6',
+                        roseGold: '#D48C8C',
+                        deepRose: '#9E4747',
+                        goldAccent: '#D4AF37',
+                        warmText: '#4A3B3B',
+                    },
+                    animation: {
+                        'float-slow': 'float 6s ease-in-out infinite',
+                        'float-medium': 'float 4.5s ease-in-out infinite',
+                        'flicker': 'flicker 0.8s infinite alternate',
+                        'rise': 'rise 2.5s ease-out forwards',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px) rotate(0deg)' },
+                            '50%': { transform: 'translateY(-15px) rotate(2deg)' },
+                        },
+                        flicker: {
+                            '0%': { transform: 'scale(1) rotate(-2deg)', opacity: '0.95' },
+                            '50%': { transform: 'scale(1.08) rotate(2deg)', opacity: '1' },
+                            '100%': { transform: 'scale(0.95) rotate(-1deg)', opacity: '0.9' },
+                        },
+                        rise: {
+                            '0%': { transform: 'translateY(0) scale(0.8)', opacity: '0.8' },
+                            '100%': { transform: 'translateY(-60px) scale(1.8)', opacity: '0' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Kustomisasi Gaya Visual & Animasi */
+        body {
+            background-color: #FFF9F5;
+            color: #4A3B3B;
+            overflow-x: hidden;
+        }
+
+        /* Latar Belakang Gradien Lembut */
+        .hero-bg {
+            background: radial-gradient(circle at top right, #FCE7E6 0%, #FFF9F5 45%, #F9EFE6 100%);
+        }
+
+        /* Efek Kartu Flip 3D untuk 20 Harapan */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+
+        /* Amplop Interaktif */
+        .envelope-flap {
+            transform-origin: top;
+            transition: transform 0.7s ease-in-out, z-index 0.7s;
+        }
+        .envelope-open .envelope-flap {
+            transform: rotateX(180deg);
+            z-index: 0;
+        }
+        .letter-paper {
+            transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.6s ease;
+        }
+        .envelope-open .letter-paper {
+            transform: translateY(-95px);
+        }
+
+        /* Cahaya Lilin */
+        .candle-glow {
+            box-shadow: 0 0 15px 4px rgba(255, 190, 60, 0.7), 0 0 30px 8px rgba(255, 120, 40, 0.4);
+        }
+
+        /* Kanvas Confetti */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 50;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-roseGold selection:text-white">
+
+    <!-- Kanvas Confetti Perayaan -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Pemutar Musik Kotak Musik (Web Audio API - Tanpa File MP3 Eksternal!) -->
+    <div class="fixed bottom-5 right-5 z-40">
+        <button id="music-toggle" onclick="toggleMusic()" class="flex items-center gap-2.5 bg-white/90 backdrop-blur-md border border-roseGold/40 shadow-lg hover:shadow-xl px-4 py-3 rounded-full text-deepRose font-medium transition-all duration-300 hover:scale-105 group">
+            <span id="music-icon" class="w-8 h-8 rounded-full bg-blush flex items-center justify-center text-deepRose group-hover:bg-roseGold group-hover:text-white transition-colors">
+                <!-- Ikon Play -->
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-0.5" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M8 5v14l11-7z"/>
+                </svg>
+            </span>
+            <span id="music-label" class="text-sm pr-1">Putar Melodi Ulang Tahun</span>
+        </button>
+    </div>
+
+    <!-- Navigasi Sederhana -->
+    <nav class="sticky top-0 z-30 bg-cream/80 backdrop-blur-md border-b border-roseGold/15">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex justify-between items-center">
+            <a href="#beranda" class="font-script text-2xl sm:text-3xl text-deepRose font-bold">Desfira's 20th</a>
+            <div class="flex gap-4 sm:gap-7 text-xs sm:text-sm font-medium text-warmText/80">
+                <a href="#kue" class="hover:text-deepRose transition-colors">Tiup Lilin</a>
+                <a href="#surat" class="hover:text-deepRose transition-colors">Surat Spesial</a>
+                <a href="#harapan" class="hover:text-deepRose transition-colors">20 Harapan</a>
+                <a href="#galeri" class="hover:text-deepRose transition-colors">Kenangan</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 1. HERO SECTION -->
+    <section id="beranda" class="hero-bg relative min-h-[88vh] flex flex-col justify-center items-center text-center px-4 py-12 sm:py-16 overflow-hidden">
+        <!-- Dekorasi Balon & Ornamen Mengambang -->
+        <div class="absolute top-12 left-6 sm:left-16 text-4xl sm:text-5xl animate-float-slow opacity-80 select-none">🎈</div>
+        <div class="absolute top-24 right-8 sm:right-20 text-3xl sm:text-5xl animate-float-medium opacity-80 select-none">✨</div>
+        <div class="absolute bottom-16 left-10 sm:left-24 text-3xl sm:text-4xl animate-float-medium opacity-75 select-none">🌸</div>
+        <div class="absolute bottom-20 right-10 sm:right-24 text-4xl sm:text-5xl animate-float-slow opacity-80 select-none">🎂</div>
+
+        <div class="max-w-3xl mx-auto z-10 space-y-6">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/80 border border-goldAccent/40 shadow-sm text-xs sm:text-sm font-medium text-deepRose tracking-wide uppercase">
+                <span>✨ Babak Baru Dua Dekade ✨</span>
+            </div>
+
+            <!-- Foto Utama Berdua (Aldy & Desfira) di Bagian Atas -->
+            <div class="max-w-sm sm:max-w-md mx-auto pt-2">
+                <div class="bg-white p-3 sm:p-4 pb-5 rounded-3xl shadow-xl border border-roseGold/25 transform hover:scale-[1.02] transition-transform duration-500">
+                    <div class="aspect-[16/10] w-full overflow-hidden rounded-2xl bg-blush">
+                        <img src="foto-berdua.jpg" 
+                             onerror="this.src='https://placehold.co/800x500/FCE7E6/9E4747?text=Simpan+Foto+Berdua+Sebagai+foto-berdua.jpg'"
+                             alt="Aldy dan Desfira" 
+                             class="w-full h-full object-cover">
+                    </div>
+                    <p class="font-script text-2xl sm:text-3xl text-deepRose mt-3">Aldy & Desfira ✨</p>
+                    <p class="text-xs text-warmText/70 mt-0.5">Merayakan momen spesial ulang tahunmu yang ke-20</p>
+                </div>
+            </div>
+
+            <h1 class="font-serif text-4xl sm:text-6xl md:text-7xl font-bold text-warmText leading-tight pt-2">
+                Selamat Ulang Tahun ke-20,<br>
+                <span class="font-script text-6xl sm:text-7xl md:text-8xl text-deepRose font-normal block mt-2">Desfira!</span>
+            </h1>
+
+            <p class="max-w-xl mx-auto text-base sm:text-lg text-warmText/80 leading-relaxed">
+                Selamat datang di kepala dua! Sebuah persembahan kecil dari <strong>Aldy</strong>—semoga di usia yang ke-20 ini, setiap langkahmu dipenuhi cahaya kebahagiaan, impian yang terwujud, dan cinta yang tak pernah habis.
+            </p>
+
+            <div class="pt-2 flex flex-wrap justify-center gap-3 sm:gap-4">
+                <a href="#kue" class="px-6 py-3.5 rounded-full bg-deepRose text-white font-medium shadow-md hover:bg-deepRose/90 hover:shadow-lg transition-all transform hover:-translate-y-0.5">
+                    Tiup Lilin ke-20 🕯️
+                </a>
+                <button onclick="triggerConfettiBurst()" class="px-6 py-3.5 rounded-full bg-white text-deepRose border border-roseGold/40 font-medium shadow-sm hover:bg-blush/50 transition-all">
+                    Tabur Konfeti 🎉
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. KUE ULANG TAHUN INTERAKTIF (LILIN ANGKA 20) -->
+    <section id="kue" class="py-20 px-4 bg-white border-y border-roseGold/15">
+        <div class="max-w-2xl mx-auto text-center space-y-6">
+            <span class="text-xs font-semibold uppercase tracking-widest text-roseGold">Make A Wish</span>
+            <h2 class="font-serif text-3xl sm:text-4xl font-bold text-warmText">Buat Permohonan & Tiup Lilinnya</h2>
+            <p id="cake-instruction" class="text-sm sm:text-base text-warmText/75">
+                Pejamkan mata sejenak, ucapkan doa terbaikmu untuk usia 20 tahun, lalu <strong>klik pada nyala lilin "20"</strong> di bawah ini!
+            </p>
+
+            <!-- Ilustrasi Kue Ulang Tahun CSS & SVG Interaktif -->
+            <div class="relative pt-14 pb-6 flex flex-col items-center justify-center select-none">
+                
+                <!-- Container Lilin Angka 20 -->
+                <div id="candles-wrapper" onclick="blowCandles()" class="relative flex items-end gap-5 cursor-pointer group z-20 mb-[-6px]" title="Klik untuk meniup lilin!">
+                    
+                    <!-- Lilin Angka 2 -->
+                    <div class="relative flex flex-col items-center">
+                        <!-- Efek Asap Saat Ditiup -->
+                        <div id="smoke-2" class="hidden absolute -top-10 text-xl text-gray-400 animate-rise">💨</div>
+                        <!-- Api Lilin -->
+                        <div id="flame-2" class="w-4 h-6 bg-gradient-to-t from-orange-500 via-amber-300 to-yellow-100 rounded-full animate-flicker candle-glow mb-1 transition-opacity duration-300"></div>
+                        <!-- Sumbu -->
+                        <div class="w-1 h-2 bg-gray-700 rounded-t"></div>
+                        <!-- Angka 2 -->
+                        <div class="font-serif font-bold text-5xl sm:text-6xl text-goldAccent drop-shadow-md leading-none group-hover:scale-105 transition-transform">2</div>
+                    </div>
+
+                    <!-- Lilin Angka 0 -->
+                    <div class="relative flex flex-col items-center">
+                        <!-- Efek Asap Saat Ditiup -->
+                        <div id="smoke-0" class="hidden absolute -top-10 text-xl text-gray-400 animate-rise">💨</div>
+                        <!-- Api Lilin -->
+                        <div id="flame-0" class="w-4 h-6 bg-gradient-to-t from-orange-500 via-amber-300 to-yellow-100 rounded-full animate-flicker candle-glow mb-1 transition-opacity duration-300"></div>
+                        <!-- Sumbu -->
+                        <div class="w-1 h-2 bg-gray-700 rounded-t"></div>
+                        <!-- Angka 0 -->
+                        <div class="font-serif font-bold text-5xl sm:text-6xl text-goldAccent drop-shadow-md leading-none group-hover:scale-105 transition-transform">0</div>
+                    </div>
+                </div>
+
+                <!-- Lapisan Atas Kue -->
+                <div class="w-48 sm:w-56 h-14 bg-gradient-to-r from-blush via-pink-100 to-blush rounded-t-2xl border-b-4 border-roseGold/30 relative shadow-inner flex items-start justify-around overflow-hidden">
+                    <!-- Lelehan Krim -->
+                    <div class="w-6 h-5 bg-white rounded-b-full"></div>
+                    <div class="w-8 h-7 bg-white rounded-b-full"></div>
+                    <div class="w-6 h-4 bg-white rounded-b-full"></div>
+                    <div class="w-8 h-6 bg-white rounded-b-full"></div>
+                    <div class="w-6 h-5 bg-white rounded-b-full"></div>
+                </div>
+
+                <!-- Lapisan Bawah Kue -->
+                <div class="w-64 sm:w-72 h-20 bg-gradient-to-r from-roseGold/80 via-roseGold to-roseGold/80 rounded-t-xl rounded-b-md shadow-md relative flex items-center justify-center">
+                    <div class="px-4 py-1 bg-white/90 rounded-full text-xs font-script text-deepRose font-bold shadow-sm">
+                        Happy 20th Desfira
+                    </div>
+                </div>
+
+                <!-- Piring Kue -->
+                <div class="w-72 sm:w-80 h-4 bg-gradient-to-r from-gray-200 via-white to-gray-200 rounded-full shadow-lg border border-gray-300/60"></div>
+            </div>
+
+            <!-- Pesan Setelah Lilin Ditiup & Tombol Nyalakan Ulang -->
+            <div id="wish-granted-box" class="hidden p-5 rounded-2xl bg-blush/60 border border-roseGold/30 max-w-md mx-auto space-y-3 transition-all">
+                <p class="font-serif text-lg font-semibold text-deepRose">Yeay! Lilin sudah padam! 🌟</p>
+                <p class="text-sm text-warmText/85">Semoga semua doa dan harapanmu di usia 20 tahun ini dikabulkan oleh Tuhan Yang Maha Esa. Aamiin!</p>
+                <button onclick="relightCandles()" class="text-xs font-medium text-deepRose underline hover:text-warmText">
+                    Nyalakan lilin kembali
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. AMPLOP SURAT UCAPAN INTERAKTIF -->
+    <section id="surat" class="py-20 px-4 bg-cream">
+        <div class="max-w-2xl mx-auto text-center space-y-4 mb-12">
+            <span class="text-xs font-semibold uppercase tracking-widest text-roseGold">Pesan Spesial</span>
+            <h2 class="font-serif text-3xl sm:text-4xl font-bold text-warmText">Sebuah Surat Untukmu</h2>
+            <p class="text-sm sm:text-base text-warmText/75">Ketuk amplop di bawah ini untuk membuka pesan ulang tahun ke-20.</p>
+        </div>
+
+        <!-- Container Amplop -->
+        <div class="max-w-lg mx-auto pt-12 pb-6 px-2">
+            <div id="envelope-container" onclick="toggleEnvelope()" class="relative mx-auto w-full max-w-md h-64 bg-roseGold rounded-b-2xl shadow-xl cursor-pointer select-none flex justify-center items-end">
+                
+                <!-- Kertas Surat di Dalam -->
+                <div id="letter-content" class="letter-paper absolute bottom-3 w-[90%] bg-white p-6 rounded-xl shadow-md border border-roseGold/20 text-left z-10">
+                    <p class="font-script text-2xl text-deepRose mb-2">Untuk Desfira tersayang,</p>
+                    <p class="text-xs sm:text-sm text-warmText/85 leading-relaxed mb-3">
+                        Selamat ulang tahun yang ke-20! Tidak terasa waktu berjalan begitu cepat hingga kini kamu resmi memasuki babak baru pendewasaan. Terima kasih sudah menjadi pribadi yang hangat, ceria, dan menginspirasi orang-orang di sekitarmu.
+                    </p>
+                    <p class="text-xs sm:text-sm text-warmText/85 leading-relaxed mb-3">
+                        Jangan pernah takut melangkah mengejar mimpi-mimpi besarmu. Tetaplah tersenyum dan bahagia selalu!
+                    </p>
+                    <p class="font-serif italic text-xs text-right text-deepRose font-semibold">
+                        — Dengan penuh kasih & doa terbaik, Aldy ❤️
+                    </p>
+                </div>
+
+                <!-- Tutup Amplop Atas (Flap) -->
+                <div class="envelope-flap absolute top-0 left-0 w-full h-32 bg-deepRose/90 rounded-t-xl z-20" style="clip-path: polygon(0 0, 50% 100%, 100% 0);"></div>
+
+                <!-- Lipatan Amplop Kiri, Kanan, Bawah -->
+                <div class="absolute inset-0 bg-roseGold/95 rounded-b-2xl z-20 pointer-events-none" style="clip-path: polygon(0 0, 50% 55%, 0 100%);"></div>
+                <div class="absolute inset-0 bg-roseGold/95 rounded-b-2xl z-20 pointer-events-none" style="clip-path: polygon(100% 0, 50% 55%, 100% 100%);"></div>
+                <div class="absolute inset-0 bg-blush rounded-b-2xl z-20 pointer-events-none border-t border-roseGold/30" style="clip-path: polygon(0 100%, 50% 48%, 100% 100%);"></div>
+
+                <!-- Segel Hati di Tengah Amplop -->
+                <div id="envelope-seal" class="absolute top-24 z-30 w-11 h-11 rounded-full bg-goldAccent text-white flex items-center justify-center shadow-md font-serif text-lg transition-opacity duration-300">
+                    20
+                </div>
+            </div>
+            
+            <p id="envelope-hint" class="text-center text-xs text-warmText/60 mt-6">
+                Klik amplop untuk membuka / menutup surat
+            </p>
+        </div>
+    </section>
+
+    <!-- 4. 20 HARAPAN & DOA (KARTU FLIP INTERAKTIF) -->
+    <section id="harapan" class="py-20 px-4 bg-white border-t border-roseGold/15">
+        <div class="max-w-5xl mx-auto">
+            <div class="text-center max-w-2xl mx-auto space-y-3 mb-12">
+                <span class="text-xs font-semibold uppercase tracking-widest text-roseGold">20 Wishes for 20 Years</span>
+                <h2 class="font-serif text-3xl sm:text-4xl font-bold text-warmText">20 Harapan & Doa untuk Desfira</h2>
+                <p class="text-sm sm:text-base text-warmText/75">
+                    Ketuk setiap kartu bernomor 1 sampai 20 untuk membuka doa dan harapan khusus di usia barumu.
+                </p>
+            </div>
+
+            <!-- Grid 20 Kartu Harapan (Di-generate lewat JS agar rapi & mudah dikustomisasi) -->
+            <div id="wishes-grid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-3 sm:gap-4">
+                <!-- Kartu akan diisi oleh JavaScript -->
+            </div>
+        </div>
+    <!-- 5. GALERI KENANGAN (3 FOTO SOLO DESFIRA) -->
+    <section id="galeri" class="py-20 px-4 bg-cream border-t border-roseGold/15">
+        <div class="max-w-5xl mx-auto">
+            <div class="text-center max-w-2xl mx-auto space-y-3 mb-12">
+                <span class="text-xs font-semibold uppercase tracking-widest text-roseGold">Sweet Memories</span>
+                <h2 class="font-serif text-3xl sm:text-4xl font-bold text-warmText">Jejak Langkah Menuju 20</h2>
+                <p class="text-sm sm:text-base text-warmText/75">
+                    Momen-momen berharga yang membentuk Desfira hari ini.
+                </p>
+            </div>
+
+            <!-- 
+                PANDUAN NAMA FILE FOTO UNTUK GITHUB:
+                1. foto-berdua.jpg -> Foto berdua Aldy & Desfira (tampil di bagian paling atas)
+                2. foto1.jpg       -> Foto selfie close-up Desfira
+                3. foto2.jpg       -> Foto Desfira saat makan malam di Landmark
+                4. foto3.jpg       -> Foto Desfira berpose di balkon malam hari
+            -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                
+                <!-- Foto 1: Selfie Close-up -->
+                <div class="bg-white p-3.5 pb-6 rounded-2xl shadow-md border border-roseGold/15 transform hover:-rotate-1 transition-transform">
+                    <div class="aspect-[4/5] w-full overflow-hidden rounded-xl bg-blush mb-4">
+                        <img src="foto1.jpg" 
+                             onerror="this.src='https://placehold.co/600x750/FCE7E6/9E4747?text=Simpan+Sebagai+foto1.jpg'"
+                             alt="Senyum Manis Desfira" 
+                             class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
+                    </div>
+                    <p class="font-script text-2xl text-deepRose text-center">Senyum Terindah ✨</p>
+                    <p class="text-xs text-center text-warmText/70 mt-1">Selalu membawa keceriaan di setiap suasana.</p>
+                </div>
+
+                <!-- Foto 2: Makan Malam di Landmark -->
+                <div class="bg-white p-3.5 pb-6 rounded-2xl shadow-md border border-roseGold/15 transform hover:rotate-1 transition-transform">
+                    <div class="aspect-[4/5] w-full overflow-hidden rounded-xl bg-blush mb-4">
+                        <img src="foto2.jpg" 
+                             onerror="this.src='https://placehold.co/600x750/F9EFE6/9E4747?text=Simpan+Sebagai+foto2.jpg'"
+                             alt="Momen Santai Desfira" 
+                             class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
+                    </div>
+                    <p class="font-script text-2xl text-deepRose text-center">Momen Berharga 🌸</p>
+                    <p class="text-xs text-center text-warmText/70 mt-1">Setiap cerita kecil yang tak terlupakan.</p>
+                </div>
+
+                <!-- Foto 3: Pose Balkon Malam Hari -->
+                <div class="bg-white p-3.5 pb-6 rounded-2xl shadow-md border border-roseGold/15 transform hover:-rotate-1 transition-transform sm:col-span-2 lg:col-span-1">
+                    <div class="aspect-[4/5] w-full overflow-hidden rounded-xl bg-blush mb-4">
+                        <img src="foto3.jpg" 
+                             onerror="this.src='https://placehold.co/600x750/FCE7E6/9E4747?text=Simpan+Sebagai+foto3.jpg'"
+                             alt="Menyambut Usia 20" 
+                             class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
+                    </div>
+                    <p class="font-script text-2xl text-deepRose text-center">Menyambut Usia 20 🎂</p>
+                    <p class="text-xs text-center text-warmText/70 mt-1">Siap bersinar lebih terang di dekade baru!</p>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="py-10 px-4 bg-white border-t border-roseGold/15 text-center space-y-2">
+        <p class="font-script text-3xl text-deepRose">Happy 20th Birthday, Desfira!</p>
+        <p class="text-xs text-warmText/60">Dibuat spesial oleh <strong>Aldy</strong> untuk merayakan ulang tahun ke-20 Desfira ✨</p>
+    </footer>
+
+    <!-- JAVASCRIPT INTERAKTIF -->
+    <script>
+        /* ==========================================================================
+           1. DATA 20 HARAPAN & DOA UNTUK DESFIRA (Bisa Anda ubah teksnya sesuka hati)
+           ========================================================================== */
+        const twentyWishes = [
+            "Kesehatan lahir dan batin yang selalu terjaga.",
+            "Kebahagiaan yang tulus setiap harinya.",
+            "Dimudahkan segala urusan kuliah, karier, dan cita-cita.",
+            "Dikelilingi oleh sahabat dan orang-orang yang tulus menyayangimu.",
+            "Hati yang selalu lapang dan kuat menghadapi tantangan baru.",
+            "Rezeki yang berkah, melimpah, dan tak terduga.",
+            "Senyum indah yang tidak pernah pudar dari wajahmu.",
+            "Keberanian untuk mencoba hal-hal positif yang baru.",
+            "Kebijaksanaan dalam mengambil setiap keputusan di usia 20.",
+            "Kesuksesan untuk semua rencana besar yang sedang kamu susun.",
+            "Selalu dalam lindungan Tuhan ke mana pun kamu melangkah.",
+            "Ketenangan pikiran dan tidur yang nyenyak setiap malam.",
+            "Makin percaya diri dengan segala potensi luar biasa yang kamu miliki.",
+            "Perjalanan dan petualangan seru ke tempat-tempat impian.",
+            "Hubungan keluarga yang selalu harmonis dan penuh kehangatan.",
+            "Inspirasi dan kreativitas yang terus mengalir.",
+            "Dijauhkan dari segala hal buruk dan energi negatif.",
+            "Tercapainya satu per satu wishlist yang selama ini kamu simpan.",
+            "Menjadi pribadi yang semakin bersinar dan bermanfaat bagi sesama.",
+            "Selamat ulang tahun ke-20 Desfira! Semoga tahun ini adalah tahun terbaikmu — Dari Aldy ✨"
+        ];
+
+        // Render 20 Kartu Flip ke dalam Grid
+        function renderWishes() {
+            const grid = document.getElementById('wishes-grid');
+            grid.innerHTML = '';
+
+            twentyWishes.forEach((wish, index) => {
+                const number = index + 1;
+                const card = document.createElement('div');
+                card.className = 'perspective-1000 h-36 sm:h-40 cursor-pointer select-none';
+                card.onclick = function() {
+                    const inner = this.querySelector('.card-inner');
+                    inner.classList.toggle('rotate-y-180');
+                };
+
+                card.innerHTML = `
+                    <div class="card-inner relative w-full h-full transform-style-3d shadow-sm hover:shadow-md rounded-2xl">
+                        <!-- Sisi Depan Kartu (Nomor) -->
+                        <div class="backface-hidden absolute inset-0 bg-gradient-to-br from-blush to-cream border border-roseGold/30 rounded-2xl flex flex-col items-center justify-center p-3">
+                            <span class="font-serif text-2xl sm:text-3xl font-bold text-deepRose">#${number}</span>
+                            <span class="text-[11px] text-warmText/60 mt-1">Ketuk buka</span>
+                        </div>
+                        <!-- Sisi Belakang Kartu (Isi Doa) -->
+                        <div class="backface-hidden rotate-y-180 absolute inset-0 bg-deepRose text-white rounded-2xl flex items-center justify-center p-3 text-center">
+                            <p class="text-xs sm:text-[13px] leading-snug font-medium">${wish}</p>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        /* ==========================================================================
+           2. INTERAKSI KUE ULANG TAHUN & TIUP LILIN "20"
+           ========================================================================== */
+        let candlesBlown = false;
+
+        function blowCandles() {
+            if (candlesBlown) return;
+            candlesBlown = true;
+
+            // Sembunyikan api lilin
+            document.getElementById('flame-2').classList.add('opacity-0', 'pointer-events-none');
+            document.getElementById('flame-0').classList.add('opacity-0', 'pointer-events-none');
+
+            // Munculkan efek asap
+            const smoke2 = document.getElementById('smoke-2');
+            const smoke0 = document.getElementById('smoke-0');
+            smoke2.classList.remove('hidden');
+            smoke0.classList.remove('hidden');
+
+            // Tampilkan kotak ucapan selamat & tabur konfeti
+            document.getElementById('wish-granted-box').classList.remove('hidden');
+            document.getElementById('cake-instruction').textContent = "Permohonan telah dikirim ke langit! ✨";
+            
+            triggerConfettiBurst();
+            playBellChime();
+        }
+
+        function relightCandles() {
+            candlesBlown = false;
+            document.getElementById('flame-2').classList.remove('opacity-0', 'pointer-events-none');
+            document.getElementById('flame-0').classList.remove('opacity-0', 'pointer-events-none');
+            
+            document.getElementById('smoke-2').classList.add('hidden');
+            document.getElementById('smoke-0').classList.add('hidden');
+            
+            document.getElementById('wish-granted-box').classList.add('hidden');
+            document.getElementById('cake-instruction').innerHTML = 'Pejamkan mata sejenak, ucapkan doa terbaikmu untuk usia 20 tahun, lalu <strong>klik pada nyala lilin "20"</strong> di bawah ini!';
+        }
+
+        /* ==========================================================================
+           3. INTERAKSI AMPLOP SURAT
+           ========================================================================== */
+        function toggleEnvelope() {
+            const container = document.getElementById('envelope-container');
+            const seal = document.getElementById('envelope-seal');
+            container.classList.toggle('envelope-open');
+            
+            if (container.classList.contains('envelope-open')) {
+                seal.classList.add('opacity-0');
+            } else {
+                seal.classList.remove('opacity-0');
+            }
+        }
+
+        /* ==========================================================================
+           4. PEMUTAR MELODI KOTAK MUSIK "HAPPY BIRTHDAY" (WEB AUDIO API)
+              100% jalan di GitHub Pages tanpa file MP3 eksternal!
+           ========================================================================== */
+        let audioCtx = null;
+        let isPlayingMusic = false;
+        let musicTimeout = null;
+
+        // Frekuensi nada (Hz) untuk lagu Happy Birthday
+        const notes = {
+            'C4': 261.63, 'D4': 293.66, 'E4': 329.63, 'F4': 349.23,
+            'G4': 392.00, 'A4': 440.00, 'Bb4': 466.16, 'C5': 523.25
+        };
+
+        const melody = [
+            { note: 'C4', dur: 0.35 }, { note: 'C4', dur: 0.25 }, { note: 'D4', dur: 0.6 }, { note: 'C4', dur: 0.6 }, { note: 'F4', dur: 0.6 }, { note: 'E4', dur: 1.1 },
+            { note: 'C4', dur: 0.35 }, { note: 'C4', dur: 0.25 }, { note: 'D4', dur: 0.6 }, { note: 'C4', dur: 0.6 }, { note: 'G4', dur: 0.6 }, { note: 'F4', dur: 1.1 },
+            { note: 'C4', dur: 0.35 }, { note: 'C4', dur: 0.25 }, { note: 'C5', dur: 0.6 }, { note: 'A4', dur: 0.6 }, { note: 'F4', dur: 0.6 }, { note: 'E4', dur: 0.6 }, { note: 'D4', dur: 1.1 },
+            { note: 'Bb4', dur: 0.35 }, { note: 'Bb4', dur: 0.25 }, { note: 'A4', dur: 0.6 }, { note: 'F4', dur: 0.6 }, { note: 'G4', dur: 0.6 }, { note: 'F4', dur: 1.3 }
+        ];
+
+        function playTone(freq, duration) {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            
+            osc.type = 'sine'; // Suara lembut seperti music box
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            
+            gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.18, audioCtx.currentTime + 0.04);
+            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+            
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        function playBellChime() {
+            playTone(523.25, 0.5);
+            setTimeout(() => playTone(659.25, 0.7), 120);
+        }
+
+        function playMelodyLoop(step = 0) {
+            if (!isPlayingMusic) return;
+            if (step >= melody.length) {
+                musicTimeout = setTimeout(() => playMelodyLoop(0), 1200);
+                return;
+            }
+            const current = melody[step];
+            playTone(notes[current.note], current.dur);
+            musicTimeout = setTimeout(() => playMelodyLoop(step + 1), current.dur * 850);
+        }
+
+        function toggleMusic() {
+            const label = document.getElementById('music-label');
+            const icon = document.getElementById('music-icon');
+
+            if (!isPlayingMusic) {
+                isPlayingMusic = true;
+                label.textContent = "Jeda Melodi";
+                icon.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>`;
+                playMelodyLoop(0);
+            } else {
+                isPlayingMusic = false;
+                clearTimeout(musicTimeout);
+                label.textContent = "Putar Melodi Ulang Tahun";
+                icon.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>`;
+            }
+        }
+
+        /* ==========================================================================
+           5. EFEK ANIMASI KONFETI PERAYAAN
+           ========================================================================== */
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        let confettiParticles = [];
+        const confettiColors = ['#D48C8C', '#D4AF37', '#FCE7E6', '#9E4747', '#F6C6BD'];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function triggerConfettiBurst() {
+            for (let i = 0; i < 95; i++) {
+                confettiParticles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height * 0.4 - 50,
+                    size: Math.random() * 7 + 4,
+                    color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
+                    speedY: Math.random() * 3 + 2,
+                    speedX: (Math.random() - 0.5) * 3,
+                    rotation: Math.random() * 360,
+                    rotationSpeed: (Math.random() - 0.5) * 8
+                });
+            }
+        }
+
+        function animateConfetti() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            confettiParticles.forEach((p, index) => {
+                p.y += p.speedY;
+                p.x += p.speedX;
+                p.rotation += p.rotationSpeed;
+
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate((p.rotation * Math.PI) / 180);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+                ctx.restore();
+
+                if (p.y > canvas.height + 20) {
+                    confettiParticles.splice(index, 1);
+                }
+            });
+            requestAnimationFrame(animateConfetti);
+        }
+
+        // Inisialisasi saat halaman dimuat
+        window.onload = function() {
+            renderWishes();
+            animateConfetti();
+            setTimeout(triggerConfettiBurst, 500);
+        };
+    </script>
+</body>
+</html>
